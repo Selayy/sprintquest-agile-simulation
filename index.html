@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SprintQuest – Agile Project Management Simulation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- ========================================
+         WELCOME SCREEN – Difficulty selector & intro
+    ========================================= -->
+    <div id="welcome-screen" class="welcome-overlay">
+        <div class="welcome-chars">
+            <div class="welcome-char shape-star"></div>
+            <div class="welcome-char shape-diamond"></div>
+            <div class="welcome-char shape-triangle"></div>
+            <div class="welcome-char shape-hexagon"></div>
+            <div class="welcome-char shape-bolt"></div>
+            <div class="welcome-char shape-cross"></div>
+        </div>
+        <div class="welcome-card">
+            <div class="char-row">
+                <img src="assets/boy2.png" class="welcome-portrait" alt="Senior Dev" />
+                <img src="assets/Projectmanager.png" class="welcome-portrait" alt="Product Owner" />
+                <img src="assets/girl_1.png" class="welcome-portrait" alt="Scrum Master" />
+                <img src="assets/selene.jpg" class="welcome-portrait" alt="Business Analyst" />
+            </div>
+            <h1 class="welcome-title">Sprint<span class="highlight">Quest</span></h1>
+            <p class="welcome-subtitle">Agile Project Management Simulation</p>
+            <p class="welcome-desc">Lead a Scrum team through 4 sprints to deliver a real project. Refine your backlog, plan your sprints, manage risks, and make critical decisions to ship on time and on budget.</p>
+            <div class="scenario-selector">
+                <h3>Choose Project</h3>
+                <div class="scenario-options">
+                    <button class="scenario-btn active" data-scenario="cloudsync" onclick="selectScenario('cloudsync')">
+                        <span class="scenario-icon">☁️</span>
+                        <span class="scenario-name">CloudSync Platform</span>
+                        <span class="scenario-tag">Enterprise Web</span>
+                    </button>
+                    <button class="scenario-btn" data-scenario="healthapp" onclick="selectScenario('healthapp')">
+                        <span class="scenario-icon">🏥</span>
+                        <span class="scenario-name">MediTrack Health</span>
+                        <span class="scenario-tag">Mobile Health App</span>
+                    </button>
+                    <button class="scenario-btn" data-scenario="dataplatform" onclick="selectScenario('dataplatform')">
+                        <span class="scenario-icon">📊</span>
+                        <span class="scenario-name">InsightFlow Analytics</span>
+                        <span class="scenario-tag">Data Platform</span>
+                    </button>
+                </div>
+            </div>
+            <div class="difficulty-selector">
+                <h3>Select Difficulty</h3>
+                <div class="difficulty-options">
+                    <button class="difficulty-btn" data-difficulty="easy" onclick="selectDifficulty('easy')">
+                        <span class="diff-icon diff-easy"></span>
+                        <span class="diff-name">Easy</span>
+                        <span class="diff-desc">£160k budget · Full health</span>
+                    </button>
+                    <button class="difficulty-btn active" data-difficulty="normal" onclick="selectDifficulty('normal')">
+                        <span class="diff-icon diff-normal"></span>
+                        <span class="diff-name">Normal</span>
+                        <span class="diff-desc">£120k budget · Full health</span>
+                    </button>
+                    <button class="difficulty-btn" data-difficulty="hard" onclick="selectDifficulty('hard')">
+                        <span class="diff-icon diff-hard"></span>
+                        <span class="diff-name">Hard</span>
+                        <span class="diff-desc">£90k budget · 80% health</span>
+                    </button>
+                </div>
+            </div>
+            <button class="btn-start-game" onclick="startGame()">▶ Start Project</button>
+            <div class="welcome-highscore" id="welcome-highscore"></div>
+        </div>
+    </div>
+
+    <!-- ========================================
+         PROJECT BRIEF SCREEN – Team & project overview
+    ========================================= -->
+    <div id="brief-screen" class="brief-overlay hidden">
+        <div class="brief-card">
+            <div class="brief-header">
+                <h1 class="brief-title">Project Brief</h1>
+                <span class="brief-badge" id="brief-difficulty">Normal</span>
+            </div>
+
+            <div class="brief-project">
+                <h2 class="brief-project-name" id="brief-project-name">CloudSync Platform</h2>
+                <p class="brief-project-desc" id="brief-project-desc">
+                    Your organisation has been contracted to build <strong>CloudSync</strong> — a real-time
+                    collaboration platform for distributed teams. The product must support secure authentication,
+                    a RESTful API, a responsive dashboard, and CI/CD automation. You have 4 sprints to deliver
+                    a production-ready MVP. The board expects high quality, on-time delivery, and stakeholder
+                    alignment throughout.
+                </p>
+            </div>
+
+            <div class="brief-section">
+                <h3>Your Team</h3>
+                <div class="team-roster" id="team-roster">
+                    <!-- Team members injected by JS -->
+                </div>
+            </div>
+
+            <div class="brief-section">
+                <h3>Sprint Duration</h3>
+                <p class="brief-hint">Choose how long each sprint will last. Shorter sprints are faster-paced with less room for error.</p>
+                <div class="sprint-duration-options" id="sprint-duration-options">
+                    <button class="duration-btn" data-weeks="1" onclick="selectSprintDuration(1)">
+                        <span class="duration-weeks">1 Week</span>
+                        <span class="duration-days">10 days</span>
+                    </button>
+                    <button class="duration-btn active" data-weeks="2" onclick="selectSprintDuration(2)">
+                        <span class="duration-weeks">2 Weeks</span>
+                        <span class="duration-days">20 days</span>
+                    </button>
+                    <button class="duration-btn" data-weeks="3" onclick="selectSprintDuration(3)">
+                        <span class="duration-weeks">3 Weeks</span>
+                        <span class="duration-days">30 days</span>
+                    </button>
+                    <button class="duration-btn" data-weeks="4" onclick="selectSprintDuration(4)">
+                        <span class="duration-weeks">4 Weeks</span>
+                        <span class="duration-days">40 days</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="brief-nav-buttons">
+                <button class="btn-back" onclick="goBackToWelcome()">← Go Back</button>
+                <button class="btn-start-game" onclick="startSprintPlanning()">▶ Begin Sprint Planning</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+         REFINEMENT SCREEN – Backlog refinement
+    ========================================= -->
+    <div id="refinement-screen" class="refinement-overlay hidden">
+        <div class="refinement-card">
+            <div class="refinement-header">
+                <h1 class="refinement-title">Backlog Refinement</h1>
+                <span class="refinement-sprint-badge" id="refinement-sprint">Sprint 1</span>
+            </div>
+            <p class="refinement-desc">Review the product backlog. Set the priority for each story, then select which stories to commit to this sprint. Your team's capacity and budget will limit what you can take on.</p>
+
+            <div class="refinement-capacity">
+                <div class="capacity-item">
+                    <span class="capacity-label">Team Capacity</span>
+                    <span class="capacity-value" id="refinement-capacity">0 pts</span>
+                </div>
+                <div class="capacity-item">
+                    <span class="capacity-label">Selected</span>
+                    <span class="capacity-value" id="refinement-selected">0 pts</span>
+                </div>
+                <div class="capacity-item">
+                    <span class="capacity-label">Budget</span>
+                    <span class="capacity-value" id="refinement-budget">£0</span>
+                </div>
+            </div>
+
+            <!-- Retro Improvement Impact Banner -->
+            <div class="retro-improvement-banner hidden" id="retro-improvement-banner"></div>
+
+            <!-- Sprint Comparison Dashboard -->
+            <div class="sprint-comparison-dashboard hidden" id="sprint-comparison-dashboard"></div>
+
+            <!-- Debt Interest Warning -->
+            <div class="debt-interest-warning hidden" id="debt-interest-warning"></div>
+
+            <!-- Debt Sources Panel -->
+            <div class="debt-sources-panel hidden" id="debt-sources-panel"></div>
+
+            <div class="refinement-stories" id="refinement-stories">
+                <!-- Story cards injected by JS -->
+            </div>
+
+            <!-- Definition of Done -->
+            <div class="dod-panel" id="dod-panel">
+                <h3 class="dod-title">📋 Definition of Done</h3>
+                <p class="dod-desc">Stricter standards = fewer bugs & less debt, but slower delivery.</p>
+                <div class="dod-options">
+                    <label class="dod-toggle">
+                        <input type="checkbox" id="dod-code-review" checked />
+                        <span class="dod-check"></span>
+                        <span class="dod-label">Code Review Required</span>
+                        <span class="dod-effect">−3 debt/sprint, −2 capacity</span>
+                    </label>
+                    <label class="dod-toggle">
+                        <input type="checkbox" id="dod-testing" />
+                        <span class="dod-check"></span>
+                        <span class="dod-label">Test Coverage &gt;80%</span>
+                        <span class="dod-effect">−5 debt/sprint, −4 capacity</span>
+                    </label>
+                    <label class="dod-toggle">
+                        <input type="checkbox" id="dod-docs" />
+                        <span class="dod-check"></span>
+                        <span class="dod-label">Documentation Updated</span>
+                        <span class="dod-effect">−2 debt/sprint, −1 capacity</span>
+                    </label>
+                    <label class="dod-toggle">
+                        <input type="checkbox" id="dod-security" />
+                        <span class="dod-check"></span>
+                        <span class="dod-label">Security Scan Passed</span>
+                        <span class="dod-effect">−4 debt/sprint, −3 capacity</span>
+                    </label>
+                </div>
+                <div class="dod-summary">
+                    <span class="dod-summary-label">DoD Impact:</span>
+                    <span class="dod-summary-value" id="dod-summary-value">−3 debt, −2 capacity</span>
+                </div>
+            </div>
+
+            <button class="btn-start-game" id="btn-commit-sprint" onclick="commitToSprint()">▶ Commit to Sprint</button>
+        </div>
+    </div>
+
+    <!-- ========================================
+         DASHBOARD HEADER – Permanent top bar
+         Displays all real-time game metrics
+    ========================================= -->
+    <header id="dashboard" class="dashboard" style="display: none;">
+        <div class="dashboard-brand">
+            <img src="assets/Projectmanager.png" class="dashboard-avatar" alt="PM" />
+            <h1 class="dashboard-title">Sprint<span class="highlight">Quest</span></h1>
+            <button class="btn-dashboard" id="btn-dashboard" onclick="openProjectDashboard()">
+                📊 Dashboard
+            </button>
+            <button class="btn-meeting" id="btn-meeting" onclick="openStakeholderMeeting()">
+                Meeting
+            </button>
+        </div>
+
+        <div class="dashboard-metrics">
+            <!-- Sprint Counter -->
+            <div class="metric-card" data-tooltip="Current sprint number out of 4 total project sprints">
+                <span class="metric-label">Sprint</span>
+                <span class="metric-value" id="metric-sprint">1 / 4</span>
+            </div>
+
+            <!-- XP Points -->
+            <div class="metric-card" data-tooltip="Experience points earned through completing tasks and making good decisions">
+                <span class="metric-label">XP</span>
+                <span class="metric-value" id="metric-xp">0</span>
+            </div>
+
+            <!-- Project Health -->
+            <div class="metric-card" data-tooltip="Project health — drops from poor decisions, risks, and technical debt">
+                <span class="metric-label">Health</span>
+                <span class="metric-value" id="metric-health">100</span>
+                <div class="metric-bar">
+                    <div class="metric-bar-fill health-bar" id="bar-health" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- Budget -->
+            <div class="metric-card" data-tooltip="Remaining project budget — each task and some decisions cost money">
+                <span class="metric-label">Budget</span>
+                <span class="metric-value" id="metric-budget">£100,000</span>
+            </div>
+
+            <!-- Sprint Days (Time) -->
+            <div class="metric-card" data-tooltip="Days remaining in this sprint — each task consumes days">
+                <span class="metric-label">Days Left</span>
+                <span class="metric-value" id="metric-days">40</span>
+            </div>
+
+            <!-- Stakeholder Satisfaction -->
+            <div class="metric-card" data-tooltip="Stakeholder satisfaction — affected by meetings and your decisions">
+                <span class="metric-label">Satisfaction</span>
+                <span class="metric-value" id="metric-satisfaction">100%</span>
+                <div class="metric-bar">
+                    <div class="metric-bar-fill satisfaction-bar" id="bar-satisfaction" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- Technical Debt -->
+            <div class="metric-card" data-tooltip="Technical debt — accumulates from shortcuts and poor practices. At 100% the project collapses.">
+                <span class="metric-label">Tech Debt</span>
+                <span class="metric-value" id="metric-debt">0%</span>
+                <div class="metric-bar">
+                    <div class="metric-bar-fill debt-bar" id="bar-debt" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================
+         MAIN PLAY AREA – Two-column layout
+         Left:  Sprint Backlog
+         Right: Active Sprint Board
+    ========================================= -->
+    <main id="play-area" class="play-area" style="display: none;">
+
+        <!-- Sprint Backlog Column -->
+        <section class="column backlog-column" id="sprint-backlog">
+            <div class="column-header">
+                <h2><span class="col-icon col-icon-backlog"></span>Sprint Backlog</h2>
+                <span class="column-count" id="backlog-count">0 items</span>
+            </div>
+            <div class="column-body dropzone" id="backlog-dropzone">
+                <!-- Backlog task cards will be dynamically inserted here -->
+                <p class="placeholder-text">Drag tasks here to plan your sprint.</p>
+            </div>
+        </section>
+
+        <!-- Active Sprint Board Column -->
+        <section class="column board-column" id="sprint-board">
+            <div class="column-header">
+                <h2><span class="col-icon col-icon-board"></span>Active Sprint Board</h2>
+                <span class="column-count" id="board-count">0 items</span>
+            </div>
+            <div class="column-body dropzone" id="board-dropzone">
+                <!-- Active sprint task cards will be dynamically inserted here -->
+                <p class="placeholder-text">Move tasks here to begin working on them.</p>
+            </div>
+            <!-- Start Sprint action button -->
+            <div style="padding: 0 1rem 1rem;">
+                <button class="btn-start-sprint" id="btn-start-sprint" onclick="startSprint()">
+                    ▶ Start Sprint
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================
+         SPRINT ACTIVE SCREEN – Pixel art office view
+         Real-time sprint with timer, characters & bubbles
+    ========================================= -->
+    <div id="sprint-active-screen" class="sprint-active-screen hidden">
+        <!-- Timer Bar -->
+        <div class="sa-timer-bar">
+            <div class="sa-timer-info">
+                <span class="sa-sprint-label" id="sa-sprint-label">Sprint 1</span>
+                <span class="sa-timer-text" id="sa-timer-text">2:00</span>
+            </div>
+            <div class="sa-timer-track">
+                <div class="sa-timer-fill" id="sa-timer-fill" style="width: 100%"></div>
+            </div>
+            <div class="sa-timer-metrics">
+                <span class="sa-metric">❤️ <span id="sa-health">100</span></span>
+                <span class="sa-metric">💰 <span id="sa-budget">£120,000</span></span>
+                <span class="sa-metric">⭐ <span id="sa-satisfaction">100%</span></span>
+                <span class="sa-metric">🔧 <span id="sa-debt">0%</span></span>
+                <button class="sa-kanban-btn" onclick="toggleKanbanOverlay()">📋 Sprint Board</button>
+            </div>
+        </div>
+
+        <!-- Office + Portrait Panel (side by side) -->
+        <div class="sa-main-area">
+            <!-- Office Scene -->
+            <div class="sa-office" id="sa-office">
+                <!-- Office rendered by JS -->
+            </div>
+
+            <!-- Character Portrait Panel (right side) -->
+            <div class="sa-portrait-bar" id="sa-portrait-bar">
+                <!-- Portraits rendered by JS -->
+            </div>
+        </div>
+
+        <!-- WIP Kanban Board removed from inline; now a full-screen overlay -->
+
+        <!-- Phone Call Overlay (for external events) -->
+        <div class="sa-phone-call hidden" id="sa-phone-call">
+            <div class="sa-phone-ring"></div>
+            <div class="sa-phone-icon">📱</div>
+            <span class="sa-phone-label">Incoming Call...</span>
+        </div>
+    </div>
+
+    <!-- ========================================
+         KANBAN OVERLAY – Full-screen sprint board
+    ========================================= -->
+    <div id="kanban-overlay" class="kanban-overlay hidden">
+        <div class="kanban-overlay-card">
+            <div class="kanban-overlay-header">
+                <h2 class="kanban-overlay-title">📋 Sprint Board</h2>
+                <span class="wip-limit-badge" id="wip-limit-badge">WIP Limit: 3</span>
+                <button class="kanban-close-btn" onclick="toggleKanbanOverlay()">✕ Close</button>
+            </div>
+            <div class="wip-columns">
+                <div class="wip-col">
+                    <div class="wip-col-header wip-col-todo">To Do <span class="wip-count" id="wip-todo-count">0</span></div>
+                    <div class="wip-col-items" id="wip-todo-items"></div>
+                </div>
+                <div class="wip-col">
+                    <div class="wip-col-header wip-col-progress">In Progress <span class="wip-count" id="wip-progress-count">0</span></div>
+                    <div class="wip-col-items" id="wip-progress-items"></div>
+                </div>
+                <div class="wip-col">
+                    <div class="wip-col-header wip-col-done">Done <span class="wip-count" id="wip-done-count">0</span></div>
+                    <div class="wip-col-items" id="wip-done-items"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+         MODAL OVERLAY – Reusable popup system
+         Used for Risk Events & Stakeholder Dialogues
+    ========================================= -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <span class="modal-icon" id="modal-icon"><span class="event-icon icon-warn"></span></span>
+                <h2 class="modal-title" id="modal-title">Event Title</h2>
+            </div>
+            <p class="modal-body" id="modal-body">Event description goes here.</p>
+            <div class="modal-choices" id="modal-choices">
+                <!-- Choice buttons injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+         PROJECT DASHBOARD – Jira-like overview
+    ========================================= -->
+    <div id="project-dashboard-overlay" class="project-dashboard-overlay hidden">
+        <div class="project-dashboard">
+            <div class="pd-header">
+                <h2 class="pd-title">📊 Project Dashboard</h2>
+                <button class="pd-close" onclick="closeProjectDashboard()">&times;</button>
+            </div>
+
+            <!-- Overall Progress -->
+            <div class="pd-section pd-progress-section">
+                <h3>Overall Project Progress</h3>
+                <div class="pd-overall-progress">
+                    <div class="pd-progress-circle" id="pd-progress-circle">
+                        <svg viewBox="0 0 120 120">
+                            <circle class="pd-circle-bg" cx="60" cy="60" r="52"></circle>
+                            <circle class="pd-circle-fill" id="pd-circle-fill" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
+                        </svg>
+                        <span class="pd-progress-pct" id="pd-progress-pct">0%</span>
+                    </div>
+                    <div class="pd-progress-details">
+                        <div class="pd-detail-row">
+                            <span class="pd-detail-label">Stories Completed</span>
+                            <span class="pd-detail-value" id="pd-stories-done">0 / 15</span>
+                        </div>
+                        <div class="pd-detail-row">
+                            <span class="pd-detail-label">Story Points Delivered</span>
+                            <span class="pd-detail-value" id="pd-points-done">0 / 89</span>
+                        </div>
+                        <div class="pd-detail-row">
+                            <span class="pd-detail-label">Sprint</span>
+                            <span class="pd-detail-value" id="pd-sprint-info">1 / 4</span>
+                        </div>
+                        <div class="pd-detail-row">
+                            <span class="pd-detail-label">Budget Used</span>
+                            <span class="pd-detail-value" id="pd-budget-used">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jira-like Board -->
+            <div class="pd-section pd-board-section">
+                <h3>Sprint Board</h3>
+                <div class="pd-kanban">
+                    <div class="pd-kanban-col">
+                        <div class="pd-kanban-header pd-col-backlog">
+                            <span class="pd-col-dot dot-backlog"></span>
+                            Backlog
+                            <span class="pd-col-count" id="pd-backlog-count">0</span>
+                        </div>
+                        <div class="pd-kanban-items" id="pd-kanban-backlog"></div>
+                    </div>
+                    <div class="pd-kanban-col">
+                        <div class="pd-kanban-header pd-col-progress">
+                            <span class="pd-col-dot dot-progress"></span>
+                            In Progress
+                            <span class="pd-col-count" id="pd-progress-count">0</span>
+                        </div>
+                        <div class="pd-kanban-items" id="pd-kanban-progress"></div>
+                    </div>
+                    <div class="pd-kanban-col">
+                        <div class="pd-kanban-header pd-col-done">
+                            <span class="pd-col-dot dot-done"></span>
+                            Done
+                            <span class="pd-col-count" id="pd-done-count">0</span>
+                        </div>
+                        <div class="pd-kanban-items" id="pd-kanban-done"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metrics Bars -->
+            <div class="pd-section pd-metrics-section">
+                <h3>Key Metrics</h3>
+                <div class="pd-metrics-grid">
+                    <div class="pd-metric-bar-card">
+                        <div class="pd-metric-bar-header">
+                            <span>Project Health</span>
+                            <span id="pd-health-val">100%</span>
+                        </div>
+                        <div class="pd-bar-track">
+                            <div class="pd-bar-fill pd-bar-health" id="pd-bar-health" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="pd-metric-bar-card">
+                        <div class="pd-metric-bar-header">
+                            <span>Stakeholder Satisfaction</span>
+                            <span id="pd-satisfaction-val">100%</span>
+                        </div>
+                        <div class="pd-bar-track">
+                            <div class="pd-bar-fill pd-bar-satisfaction" id="pd-bar-satisfaction" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="pd-metric-bar-card">
+                        <div class="pd-metric-bar-header">
+                            <span>Technical Debt</span>
+                            <span id="pd-debt-val">0%</span>
+                        </div>
+                        <div class="pd-bar-track">
+                            <div class="pd-bar-fill pd-bar-debt" id="pd-bar-debt" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="pd-metric-bar-card">
+                        <div class="pd-metric-bar-header">
+                            <span>Budget Remaining</span>
+                            <span id="pd-budget-val">£120,000</span>
+                        </div>
+                        <div class="pd-bar-track">
+                            <div class="pd-bar-fill pd-bar-budget" id="pd-bar-budget" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="pd-metric-bar-card">
+                        <div class="pd-metric-bar-header">
+                            <span>Team Morale (Avg)</span>
+                            <span id="pd-morale-val">100%</span>
+                        </div>
+                        <div class="pd-bar-track">
+                            <div class="pd-bar-fill pd-bar-morale" id="pd-bar-morale" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sprint Velocity Chart -->
+            <div class="pd-section pd-chart-section">
+                <h3>Sprint Velocity</h3>
+                <div class="pd-velocity-chart" id="pd-velocity-chart">
+                    <div class="pd-chart-empty">Complete a sprint to see velocity data</div>
+                </div>
+            </div>
+
+            <!-- Category Breakdown -->
+            <div class="pd-section pd-category-section">
+                <h3>Category Breakdown</h3>
+                <div class="pd-category-grid" id="pd-category-grid"></div>
+            </div>
+
+            <!-- Team Morale Individual -->
+            <div class="pd-section pd-team-section">
+                <h3>Team Morale</h3>
+                <div class="pd-team-grid" id="pd-team-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+         FOOTER – Minimal status bar
+    ========================================= -->
+    <footer class="status-bar">
+        <span>SprintQuest v3.0</span>
+        <span id="status-message">Ready to begin Sprint 1</span>
+    </footer>
+
+    <!-- Floating Background Characters -->
+    <div class="bg-characters">
+        <div class="bg-char shape-star"></div>
+        <div class="bg-char shape-circle"></div>
+        <div class="bg-char shape-diamond"></div>
+        <div class="bg-char shape-triangle"></div>
+        <div class="bg-char shape-bolt"></div>
+        <div class="bg-char shape-shield"></div>
+        <div class="bg-char shape-hexagon"></div>
+        <div class="bg-char shape-cross"></div>
+    </div>
+
+    <!-- Game Logic -->
+    <script src="game.js"></script>
+</body>
+</html>

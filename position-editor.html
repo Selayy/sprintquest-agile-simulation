@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SprintQuest – Office Position Editor</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #1a1a2e;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow: auto;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding: 0.8rem 1.5rem;
+            background: rgba(0,0,0,0.5);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            flex-shrink: 0;
+        }
+
+        .toolbar h1 {
+            font-size: 1rem;
+            color: #a78bfa;
+        }
+
+        .toolbar button {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .btn-export {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-export:hover { background: #059669; }
+
+        .btn-reset {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-reset:hover { background: #dc2626; }
+
+        .btn-add {
+            background: #7c5cfc;
+            color: white;
+        }
+
+        .btn-add:hover { background: #6345e0; }
+
+        .toolbar .info {
+            margin-left: auto;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .editor-area {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .canvas-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+            overflow: auto;
+        }
+
+        .canvas {
+            position: relative;
+            width: 1200px;
+            height: 600px;
+            min-width: 1200px;
+            background: #2a1f0a;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            overflow: hidden;
+            image-rendering: pixelated;
+        }
+
+        /* Background - coolschool office */
+        .canvas-bg {
+            position: absolute;
+            inset: 0;
+            background: url('assets/office.png') 0 0 / 100% 100% no-repeat;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        .draggable {
+            position: absolute;
+            cursor: grab;
+            user-select: none;
+            z-index: 10;
+            transition: box-shadow 0.2s;
+        }
+
+        .draggable:hover {
+            box-shadow: 0 0 0 2px #fbbf24;
+            z-index: 100;
+        }
+
+        .draggable.dragging {
+            cursor: grabbing;
+            opacity: 0.8;
+            z-index: 200;
+            box-shadow: 0 0 0 2px #ef4444, 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .draggable img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+            pointer-events: none;
+        }
+
+        .draggable .label {
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            color: #fbbf24;
+            white-space: nowrap;
+            pointer-events: none;
+            text-shadow: 0 1px 2px black;
+        }
+
+        .draggable .coords {
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.55rem;
+            color: rgba(255,255,255,0.7);
+            white-space: nowrap;
+            pointer-events: none;
+            background: rgba(0,0,0,0.6);
+            padding: 1px 4px;
+            border-radius: 3px;
+        }
+
+        /* Side panel */
+        .side-panel {
+            width: 250px;
+            background: rgba(0,0,0,0.4);
+            border-left: 1px solid rgba(255,255,255,0.1);
+            overflow-y: auto;
+            padding: 1rem;
+            flex-shrink: 0;
+        }
+
+        .side-panel h3 {
+            font-size: 0.8rem;
+            color: #a78bfa;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .asset-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            margin-bottom: 1rem;
+        }
+
+        .asset-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.3rem 0.5rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 6px;
+            font-size: 0.7rem;
+        }
+
+        .asset-item img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+
+        .asset-item .asset-name {
+            flex: 1;
+        }
+
+        .asset-item button {
+            background: #7c5cfc;
+            color: white;
+            border: none;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.6rem;
+            cursor: pointer;
+        }
+
+        .asset-item button:hover { background: #6345e0; }
+
+        /* Export modal */
+        .export-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .export-modal.visible { display: flex; }
+
+        .export-box {
+            background: #1e293b;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .export-box h2 {
+            margin-bottom: 1rem;
+            color: #10b981;
+        }
+
+        .export-box textarea {
+            width: 100%;
+            height: 300px;
+            background: #0f172a;
+            color: #4ade80;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Cascadia Code', monospace;
+            font-size: 0.8rem;
+            resize: none;
+        }
+
+        .export-box .btn-row {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .export-box button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-copy { background: #10b981; color: white; }
+        .btn-close-modal { background: #6b7280; color: white; }
+
+        .size-handle {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 12px;
+            height: 12px;
+            background: #fbbf24;
+            border-radius: 2px;
+            cursor: nwse-resize;
+            z-index: 999;
+        }
+
+        @media (max-width: 1100px) {
+            .editor-area {
+                flex-direction: column;
+            }
+
+            .side-panel {
+                width: 100%;
+                border-left: none;
+                border-top: 1px solid rgba(255,255,255,0.1);
+                max-height: 32vh;
+            }
+
+            .canvas-wrap {
+                justify-content: flex-start;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .toolbar {
+                padding: 0.75rem 1rem;
+                gap: 0.6rem;
+            }
+
+            .toolbar h1 {
+                width: 100%;
+            }
+
+            .toolbar button {
+                flex: 1 1 150px;
+            }
+
+            .toolbar .info {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .canvas-wrap {
+                padding: 0.75rem;
+            }
+
+            .side-panel {
+                padding: 0.75rem;
+                max-height: none;
+            }
+
+            .export-box {
+                width: calc(100% - 1rem);
+                padding: 1rem;
+            }
+
+            .export-box textarea {
+                height: 240px;
+                font-size: 0.72rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .toolbar {
+                padding: 0.65rem 0.75rem;
+            }
+
+            .toolbar button,
+            .export-box button {
+                width: 100%;
+            }
+
+            .export-box .btn-row {
+                flex-direction: column;
+            }
+
+            .asset-item {
+                flex-wrap: wrap;
+            }
+
+            .asset-item button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <h1>🎮 Office Position Editor</h1>
+        <button class="btn-export" onclick="exportPositions()">📋 Export Positions</button>
+        <button class="btn-reset" onclick="resetAll()">🔄 Reset</button>
+        <span class="info">Drag elements to position them. Drag corner to resize. Click "Export" when done.</span>
+    </div>
+
+    <div class="editor-area">
+        <div class="canvas-wrap">
+            <div class="canvas" id="canvas">
+                <div class="canvas-bg"></div>
+                <!-- Draggable items added by JS -->
+            </div>
+        </div>
+
+        <div class="side-panel">
+            <h3>Characters (at desk)</h3>
+            <div class="asset-list" id="char-list"></div>
+
+            <h3>Furniture</h3>
+            <div class="asset-list" id="furniture-list"></div>
+
+            <h3>Decorations</h3>
+            <div class="asset-list" id="deco-list"></div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="export-modal" id="export-modal">
+        <div class="export-box">
+            <h2>📋 Position Data</h2>
+            <p style="color: rgba(255,255,255,0.6); margin-bottom: 0.5rem; font-size: 0.8rem;">Copy this and paste it to me. I'll use these exact positions in the game.</p>
+            <textarea id="export-output" readonly></textarea>
+            <div class="btn-row">
+                <button class="btn-copy" onclick="copyExport()">Copy to Clipboard</button>
+                <button class="btn-close-modal" onclick="closeExport()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const CANVAS_W = 1200;
+        const CANVAS_H = 600;
+
+        // All placeable assets
+        const ASSETS = {
+            characters: [
+                { id: 'pm', name: 'You (PM)', src: 'assets/Projectmanager_office.png', w: 100, h: 100 },
+                { id: 'sm', name: 'Priya (SM)', src: 'assets/girl_1_office.png', w: 100, h: 100 },
+                { id: 'senior-dev', name: 'Marcus (Dev)', src: 'assets/boy2_office.png', w: 100, h: 100 },
+                { id: 'junior-dev', name: 'Aisha (Jr Dev)', src: 'assets/red_hair_boy_office.png', w: 100, h: 100 },
+                { id: 'qa', name: 'Tom (QA)', src: 'assets/boy3_office.png', w: 100, h: 100 },
+            ],
+            furniture: [
+                { id: 'tv', name: 'TV', src: 'assets/tv.png', w: 130, h: 70 },
+            ],
+            decorations: []
+        };
+
+        // Default starting positions
+        const DEFAULT_POSITIONS = {
+            'pm': { x: 80, y: 300 },
+            'sm': { x: 250, y: 300 },
+            'senior-dev': { x: 420, y: 300 },
+            'junior-dev': { x: 590, y: 300 },
+            'qa': { x: 760, y: 300 },
+            'tv': { x: 385, y: 40 },
+        };
+
+        let elements = {};
+        let activeEl = null;
+        let offsetX = 0, offsetY = 0;
+        let resizing = false;
+
+        function init() {
+            // Load saved positions or use defaults
+            const saved = localStorage.getItem('sprintquest-positions');
+            const positions = saved ? JSON.parse(saved) : DEFAULT_POSITIONS;
+
+            // Place all items
+            const allItems = [...ASSETS.characters, ...ASSETS.furniture, ...ASSETS.decorations];
+            allItems.forEach(item => {
+                const pos = positions[item.id] || { x: 100, y: 200 };
+                const savedSize = positions[item.id + '_size'];
+                const w = savedSize ? savedSize.w : item.w;
+                const h = savedSize ? savedSize.h : item.h;
+                createDraggable(item, pos.x, pos.y, w, h);
+            });
+
+            // Populate side panel
+            populateSidePanel('char-list', ASSETS.characters);
+            populateSidePanel('furniture-list', ASSETS.furniture);
+            populateSidePanel('deco-list', ASSETS.decorations);
+        }
+
+        function createDraggable(item, x, y, w, h) {
+            const el = document.createElement('div');
+            el.className = 'draggable';
+            el.id = `el-${item.id}`;
+            el.dataset.itemId = item.id;
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            el.style.width = w + 'px';
+            el.style.height = h + 'px';
+
+            el.innerHTML = `
+                <img src="${item.src}" alt="${item.name}" />
+                <span class="label">${item.name}</span>
+                <span class="coords">${Math.round(x/CANVAS_W*100)}%, ${Math.round(y/CANVAS_H*100)}%</span>
+                <div class="size-handle"></div>
+            `;
+
+            // Drag events
+            el.addEventListener('mousedown', (e) => {
+                if (e.target.classList.contains('size-handle')) {
+                    startResize(e, el);
+                    return;
+                }
+                activeEl = el;
+                offsetX = e.clientX - el.offsetLeft;
+                offsetY = e.clientY - el.offsetTop;
+                el.classList.add('dragging');
+                e.preventDefault();
+            });
+
+            canvas.appendChild(el);
+            elements[item.id] = el;
+        }
+
+        function startResize(e, el) {
+            resizing = true;
+            activeEl = el;
+            const startW = el.offsetWidth;
+            const startH = el.offsetHeight;
+            const startX = e.clientX;
+            const startY = e.clientY;
+            const aspectRatio = startW / startH;
+
+            function onMove(e) {
+                const dx = e.clientX - startX;
+                const newW = Math.max(20, startW + dx);
+                const newH = newW / aspectRatio;
+                el.style.width = newW + 'px';
+                el.style.height = newH + 'px';
+            }
+
+            function onUp() {
+                resizing = false;
+                activeEl = null;
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onUp);
+                savePositions();
+            }
+
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            if (!activeEl || resizing) return;
+
+            const canvasRect = canvas.getBoundingClientRect();
+            let x = e.clientX - canvasRect.left - (activeEl.offsetWidth / 2);
+            let y = e.clientY - canvasRect.top - (activeEl.offsetHeight / 2);
+
+            // Clamp to canvas
+            x = Math.max(0, Math.min(x, CANVAS_W - activeEl.offsetWidth));
+            y = Math.max(0, Math.min(y, CANVAS_H - activeEl.offsetHeight));
+
+            activeEl.style.left = x + 'px';
+            activeEl.style.top = y + 'px';
+
+            // Update coords display
+            const coords = activeEl.querySelector('.coords');
+            coords.textContent = `${Math.round(x/CANVAS_W*100)}%, ${Math.round(y/CANVAS_H*100)}%`;
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (activeEl && !resizing) {
+                activeEl.classList.remove('dragging');
+                activeEl = null;
+                savePositions();
+            }
+        });
+
+        function savePositions() {
+            const positions = {};
+            Object.entries(elements).forEach(([id, el]) => {
+                positions[id] = {
+                    x: parseInt(el.style.left),
+                    y: parseInt(el.style.top)
+                };
+                positions[id + '_size'] = {
+                    w: el.offsetWidth,
+                    h: el.offsetHeight
+                };
+            });
+            localStorage.setItem('sprintquest-positions', JSON.stringify(positions));
+        }
+
+        function populateSidePanel(containerId, items) {
+            const container = document.getElementById(containerId);
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'asset-item';
+                div.innerHTML = `
+                    <img src="${item.src}" />
+                    <span class="asset-name">${item.name}</span>
+                    <button onclick="focusElement('${item.id}')">Focus</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function focusElement(id) {
+            const el = elements[id];
+            if (!el) return;
+            // Flash it
+            el.style.boxShadow = '0 0 0 3px #fbbf24, 0 0 20px rgba(251, 191, 36, 0.5)';
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => { el.style.boxShadow = ''; }, 1500);
+        }
+
+        function exportPositions() {
+            const result = {};
+            Object.entries(elements).forEach(([id, el]) => {
+                const x = parseInt(el.style.left);
+                const y = parseInt(el.style.top);
+                const w = el.offsetWidth;
+                const h = el.offsetHeight;
+                result[id] = {
+                    xPercent: +(x / CANVAS_W * 100).toFixed(1),
+                    yPercent: +(y / CANVAS_H * 100).toFixed(1),
+                    width: w,
+                    height: h
+                };
+            });
+
+            const output = JSON.stringify(result, null, 2);
+            document.getElementById('export-output').value = output;
+            document.getElementById('export-modal').classList.add('visible');
+        }
+
+        function copyExport() {
+            const textarea = document.getElementById('export-output');
+            textarea.select();
+            document.execCommand('copy');
+            alert('Copied to clipboard! Paste it to me.');
+        }
+
+        function closeExport() {
+            document.getElementById('export-modal').classList.remove('visible');
+        }
+
+        function resetAll() {
+            if (!confirm('Reset all positions to default?')) return;
+            localStorage.removeItem('sprintquest-positions');
+            canvas.querySelectorAll('.draggable').forEach(el => el.remove());
+            elements = {};
+            init();
+        }
+
+        init();
+    </script>
+</body>
+</html>
